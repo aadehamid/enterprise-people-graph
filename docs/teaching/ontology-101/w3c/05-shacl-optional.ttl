@@ -1,0 +1,33 @@
+# =============================================================================
+# LIONG Ontology 101 — Optional SHACL Validation Reference (Mention Only)
+# If you enable SHACL validation on your GraphDB repository, import Block 1
+# into the named graph:
+#   http://rdf4j.org/schema/rdf4j#SHACLShapeGraph
+# Then try importing Block 2 (commented out below) to trigger a live violation.
+# =============================================================================
+
+# === OPTIONAL BLOCK 1: Require provenance evidence on PromotionAssessment ===
+@prefix liong: <https://liong.example/ontology/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+
+liong:PromotionAssessmentShape a sh:NodeShape ;
+  sh:targetClass liong:PromotionAssessment ;
+  sh:property [
+    sh:path     prov:wasDerivedFrom ;
+    sh:class    liong:WorkEvidence ;
+    sh:minCount 1 ;
+    sh:message  "Every PromotionAssessment must cite at least one WorkEvidence record." ;
+  ] .
+
+# === OPTIONAL BLOCK 2: Broken record to test live SHACL rejection ===
+# @prefix id:    <https://liong.example/id/> .
+# @prefix liong: <https://liong.example/ontology/> .
+# @prefix prov:  <http://www.w3.org/ns/prov#> .
+# @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+#
+# id:assess-bad-002 a liong:PromotionAssessment ;
+#   liong:forNomination    id:nom-2026-001 ;
+#   liong:evaluatesSkill   id:skill-asset-reliability ;
+#   prov:wasAssociatedWith id:emp-002 ;
+#   liong:assessedOn       "2026-03-20"^^xsd:date .

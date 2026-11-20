@@ -1,0 +1,133 @@
+# =============================================================================
+# LIONG Ontology 101 — W3C Ontology (Schema and Standards)
+# Import each block in GraphDB Workbench via:
+#   Import -> User data -> Import RDF text snippet (Format: Turtle)
+# Each block repeats its @prefix lines so it pastes cleanly on its own or as
+# one file.
+# =============================================================================
+
+# === BLOCK 1: Reuse W3C standards and define the LIONG class hierarchy ===
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix liong: <https://liong.example/ontology/> .
+@prefix org:   <http://www.w3.org/ns/org#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+
+# Connect FOAF Person to PROV-O Agent so every person is an auditable actor.
+foaf:Person a owl:Class ;
+  rdfs:subClassOf prov:Agent .
+
+# LineManager is a subclass of foaf:Person (triggers two-hop RDFS inference:
+# LineManager -> foaf:Person -> prov:Agent).
+liong:LineManager a owl:Class ;
+  rdfs:subClassOf foaf:Person ;
+  rdfs:label "Line Manager" .
+
+# Skills extend W3C SKOS concepts so we can reuse skos:broader hierarchies.
+liong:Skill a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Skill" .
+
+# Provenance-bearing HR entities extend W3C PROV-O.
+liong:WorkEvidence a owl:Class ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:label "Work Evidence" .
+
+liong:SkillInference a owl:Class ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:label "Skill Inference" .
+
+liong:PromotionAssessment a owl:Class ;
+  rdfs:subClassOf prov:Activity ;
+  rdfs:label "Promotion Assessment" .
+
+# Domain records specific to LIONG workflows.
+liong:CourseCompletion a owl:Class ;
+  rdfs:label "Course Completion" .
+
+liong:Nomination a owl:Class ;
+  rdfs:label "Nomination" .
+
+
+# === BLOCK 2: Object properties (relationships between entities) ===
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix liong: <https://liong.example/ontology/> .
+@prefix org:   <http://www.w3.org/ns/org#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+liong:holdsRole a owl:ObjectProperty ;
+  rdfs:domain foaf:Person ;
+  rdfs:range  org:Role .
+
+liong:requiresSkill a owl:ObjectProperty ;
+  rdfs:domain org:Role ;
+  rdfs:range  liong:Skill .
+
+# Plain RDF 1.1 edge for a supplied skill claim (no source attribute on the edge).
+liong:hasSkillClaim a owl:ObjectProperty ;
+  rdfs:domain foaf:Person ;
+  rdfs:range  liong:Skill .
+
+liong:contributedTo a owl:ObjectProperty ;
+  rdfs:domain foaf:Person ;
+  rdfs:range  liong:WorkEvidence .
+
+liong:demonstratesSkill a owl:ObjectProperty ;
+  rdfs:domain liong:WorkEvidence ;
+  rdfs:range  liong:Skill .
+
+liong:completedCourse a owl:ObjectProperty ;
+  rdfs:domain foaf:Person ;
+  rdfs:range  liong:CourseCompletion .
+
+liong:coversSkill a owl:ObjectProperty ;
+  rdfs:domain liong:CourseCompletion ;
+  rdfs:range  liong:Skill .
+
+liong:forPerson a owl:ObjectProperty ;
+  rdfs:range foaf:Person .
+
+liong:targetRole a owl:ObjectProperty ;
+  rdfs:domain liong:Nomination ;
+  rdfs:range  org:Role .
+
+liong:nominatedBy a owl:ObjectProperty ;
+  rdfs:domain liong:Nomination ;
+  rdfs:range  liong:LineManager .
+
+liong:forNomination a owl:ObjectProperty ;
+  rdfs:domain liong:PromotionAssessment ;
+  rdfs:range  liong:Nomination .
+
+liong:evaluatesSkill a owl:ObjectProperty ;
+  rdfs:domain liong:PromotionAssessment ;
+  rdfs:range  liong:Skill .
+
+liong:infersSkill a owl:ObjectProperty ;
+  rdfs:domain liong:SkillInference ;
+  rdfs:range  liong:Skill .
+
+
+# === BLOCK 3: Datatype properties (literal attributes) ===
+@prefix liong: <https://liong.example/ontology/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+liong:title a owl:DatatypeProperty ;
+  rdfs:range xsd:string .
+
+liong:window a owl:DatatypeProperty ;
+  rdfs:domain liong:Nomination ;
+  rdfs:range  xsd:string .
+
+liong:assessedOn a owl:DatatypeProperty ;
+  rdfs:domain liong:PromotionAssessment ;
+  rdfs:range  xsd:date .
+
+liong:inferenceBasis a owl:DatatypeProperty ;
+  rdfs:domain liong:SkillInference ;
+  rdfs:range  xsd:string .

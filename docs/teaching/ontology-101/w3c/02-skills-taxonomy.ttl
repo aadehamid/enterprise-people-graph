@@ -1,0 +1,43 @@
+# =============================================================================
+# LIONG Ontology 101 — W3C SKOS Skills Taxonomy
+# Paste into GraphDB Workbench:
+#   Import -> User data -> Import RDF text snippet (Format: Turtle)
+# =============================================================================
+
+# === BLOCK 1: SKOS ConceptScheme with two parent skills and four narrower skills ===
+@prefix id:    <https://liong.example/id/> .
+@prefix liong: <https://liong.example/ontology/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+
+id:scheme-liong-skills a skos:ConceptScheme ;
+  skos:prefLabel "LIONG Engineering Skills Taxonomy" .
+
+# Parent skills (required by target roles)
+id:skill-process-safety a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "Process Safety" .
+
+id:skill-asset-reliability a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "Asset Reliability" .
+
+# Narrower skills (linked to parents with skos:broader)
+id:skill-hazop a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "HAZOP Facilitation" ;
+  skos:broader   id:skill-process-safety .
+
+id:skill-turnaround-safety a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "Turnaround Safety Planning" ;
+  skos:broader   id:skill-process-safety .
+
+id:skill-rca a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "Root Cause Analysis" ;
+  skos:broader   id:skill-asset-reliability .
+
+id:skill-fmea a liong:Skill ;
+  skos:inScheme  id:scheme-liong-skills ;
+  skos:prefLabel "Failure Modes Analysis" ;
+  skos:broader   id:skill-asset-reliability .
