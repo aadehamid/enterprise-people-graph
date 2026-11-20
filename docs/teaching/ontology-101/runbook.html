@@ -2000,8 +2000,8 @@ RETURN a.id AS invalidAssessment,
       </section>
 
       <section id="compare">
-        <h2>Side-by-side comparison and wrap-up (Minutes 26 to 30)</h2>
-        <p class="lead">Close by comparing what students just saw live across both databases.</p>
+        <h2>Same business answers, different mechanisms (Minutes 26 to 30)</h2>
+        <p class="lead">Keep the wrap-up focused on behavior rather than picking a winner. Both GraphDB and Neo4j returned identical answers for Alice Carter, David Brooks, Chris Miller, and Hannah Reed, using different underlying mechanisms.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2024,8 +2024,8 @@ RETURN a.id AS invalidAssessment,
               </tr>
               <tr>
                 <td><strong>Hierarchy &amp; inference</strong></td>
-                <td>RDFS-Plus infers David as <code>foaf:Person</code> and <code>prov:Agent</code> automatically</td>
-                <td>Explicit multi-labels (<code>:Person:LineManager</code>) written on the node</td>
+                <td>RDFS-Plus infers David Brooks as <code>foaf:Person</code> and <code>prov:Agent</code> automatically</td>
+                <td>Does not infer labels from an OWL hierarchy. David carries explicit <code>:Person:LineManager</code> labels</td>
               </tr>
               <tr>
                 <td><strong>Edge attributes</strong></td>
@@ -2045,6 +2045,42 @@ RETURN a.id AS invalidAssessment,
             </tbody>
           </table>
         </div>
+
+        <h3 style="margin: 20px 0 8px 0; font-size: 16.5px;">Key closing takeaway: not every guardrail is enforced by OWL alone</h3>
+        <p class="lead" style="margin-bottom: 10px;">Show students where the ontology stops and where inference, queries, validation, and human workflow take over.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>What it enforces in this walkthrough</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Ontology &amp; model</strong></td>
+                <td>Separates <code>Nomination</code>, <code>hasSkillClaim</code>, <code>CourseCompletion</code>, <code>WorkEvidence</code>, <code>SkillInference</code>, and <code>PromotionAssessment</code></td>
+              </tr>
+              <tr>
+                <td><strong>2. Inference rules</strong></td>
+                <td>Derives new skills only when documented <code>WorkEvidence</code> and the SKOS hierarchy support them</td>
+              </tr>
+              <tr>
+                <td><strong>3. Queries</strong></td>
+                <td>Excludes course-only Chris Miller and exposes missing <code>Asset Reliability</code> on Alice Carter's nomination</td>
+              </tr>
+              <tr>
+                <td><strong>4. Validation rules</strong></td>
+                <td>Requires evidence provenance (<code>prov:wasDerivedFrom</code> in SHACL or validation Cypher in Neo4j Community)</td>
+              </tr>
+              <tr>
+                <td><strong>5. Human workflow</strong></td>
+                <td>Keeps every output as a review aid for managers and panels rather than an automated personnel decision</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="callout">
           <strong>How teams combine both in production:</strong> Author and govern the canonical ontology in W3C Turtle, then project the verified graph into Neo4j automatically (for example with <code>n10s</code> neosemantics). For lightweight agent workflows and local Cypher tests without a full server, embedded engines like <a href="https://relatedb.ai/" target="_blank" rel="noopener">Relate (relatedb.ai)</a> run Cypher in-process over local <code>.rl</code> files and can expose MCP directly.
         </div>

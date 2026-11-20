@@ -1,6 +1,6 @@
 # W3C ontology versus Neo4j labelled property graph
 
-Both halves of the walkthrough model the exact same LIONG HR scenario and return the exact same query answers. This sheet summarizes what changed between GraphDB and Neo4j Community Edition so you can walk students through the trade-offs in the final five minutes.
+This comparison focuses on behavior rather than declaring one database better. Both halves of the walkthrough model the exact same HR scenario and return identical business answers, while showing students how the underlying mechanisms differ.
 
 ## Side-by-side comparison
 
@@ -15,6 +15,18 @@ Both halves of the walkthrough model the exact same LIONG HR scenario and return
 | Skills inference | SPARQL `skos:broader+` joins work evidence. `CONSTRUCT` previews and `INSERT` materializes `SkillInference` | Cypher `[:BROADER*1..]` joins work evidence. `MERGE` materializes `:SkillInference` |
 | Data validation | W3C SHACL enforces closed-world rules such as required evidence on every assessment (optional in this class) | Neo4j Community enforces uniqueness constraints. Mandatory edges and properties are checked with validation Cypher queries (property existence constraints require Neo4j Enterprise) |
 | Query language | SPARQL 1.1 | Cypher |
+
+## Not every guardrail is enforced by OWL alone
+
+Beginners often assume the ontology enforces every business rule on its own. In practice, five separate layers divide the work:
+
+| Layer | What it enforces in this example |
+| --- | --- |
+| Ontology and data model | Separates nominations, skill claims, course completions, work evidence, inferred skills, and promotion assessments |
+| Inference rules | Derives new skills only when documented work evidence and the SKOS hierarchy support them |
+| Queries | Excludes unsupported claims and course-only records, and exposes missing assessments on Alice Carter's nomination |
+| Validation rules | Requires provenance links (`prov:wasDerivedFrom` in SHACL or validation Cypher in Neo4j Community) |
+| Human workflow and governance | Keeps outputs as review aids for managers and panels rather than automated personnel decisions |
 
 ## When each approach fits best
 
