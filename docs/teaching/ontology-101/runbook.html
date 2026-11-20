@@ -1257,7 +1257,7 @@ ORDER BY ?name</code></pre>
       </header>
       <div class="say">
         <div class="say-label">What to say</div>
-        <div><p>Now show domain-level skills inference: traverse <code>skos:broader+</code> from skills demonstrated in <code>WorkEvidence</code> up to Lead Process Engineer's required skills. Hannah Reed surfaces across business units from Maintenance in Baytown, while Chris Miller is excluded because a <code>CourseCompletion</code> never proves competence.</p></div>
+        <div><p>Now show domain-level skills inference: traverse <code>skos:broader+</code> from skills demonstrated in <code>WorkEvidence</code> up to Lead Process Engineer's required skills. State the rule explicitly: a skill claim alone is insufficient. Documented work evidence drives the inference, and the taxonomy connects the narrower skill to the target-role skill. That lets Hannah Reed surface across business units from Maintenance in Baytown even if Asset Reliability is not listed on her profile, while Chris Miller is excluded because a <code>CourseCompletion</code> never proves competence.</p></div>
       </div>
       <div class="code-wrap" data-block-id="g-q4" data-lang="SPARQL">
         <div class="code-bar">
@@ -1463,7 +1463,7 @@ liong:PromotionAssessmentShape a sh:NodeShape ;
 
       <section id="part-2-neo4j">
         <h2>Part 2: Build and query in Neo4j Community Edition (LPG, Minutes 15 to 26)</h2>
-        <p class="lead">Switch to Neo4j Browser (<code>127.0.0.1:7474</code>). Follow the exact same four stages and show students that every HR and inference query returns identical results.</p>
+        <p class="lead">Switch to Neo4j Browser (<code>127.0.0.1:7474</code>). Follow the exact same four stages: both stores answer the same business questions, and Neo4j also demonstrates a native relationship property in the Employee 360 query.</p>
 
         <div class="stage-heading" id="n-stage-1">Stage 1: Create the Neo4j data model constraints (Step 12)</div>
         <div class="steps">
@@ -1680,10 +1680,10 @@ CREATE
   (ev2)-[:DEMONSTRATES_SKILL]-&gt;(rca),
   (ev2)-[:WAS_ATTRIBUTED_TO]-&gt;(hannah);</code></pre>
       </div>
-      <div class="state-strip"><strong>Graph state now:</strong> 23 nodes loaded: all 4 employees, 2 WorkEvidence nodes, and 1 CourseCompletion.</div>
+      <div class="state-strip"><strong>Graph state now:</strong> 23 nodes and 30 relationships loaded: all 4 employees, 2 WorkEvidence nodes, and 1 CourseCompletion.</div>
       <div class="expect">
         <div class="expect-label">Expected output</div>
-        <div>Created 7 nodes and 19 relationships.</div>
+        <div>Created 7 nodes and 22 relationships.</div>
       </div>
     </article>
 
@@ -1732,7 +1732,7 @@ CREATE
   (assess)-[:WAS_ASSOCIATED_WITH]-&gt;(david),
   (assess)-[:WAS_DERIVED_FROM]-&gt;(ev1);</code></pre>
       </div>
-      <div class="state-strip"><strong>Graph state now:</strong> Complete Neo4j knowledge graph populated (25 nodes, 34 relationships).</div>
+      <div class="state-strip"><strong>Graph state now:</strong> Complete Neo4j knowledge graph populated (25 nodes, 37 relationships).</div>
       <div class="expect">
         <div class="expect-label">Expected output</div>
         <div>Created 2 nodes and 7 relationships. Visual query shows the full connected HR graph.</div>
@@ -1905,7 +1905,7 @@ ORDER BY name;</code></pre>
       </header>
       <div class="say">
         <div class="say-label">What to say</div>
-        <div><p>Mirror SPARQL Query 4 using Cypher's variable-length path <code>[:BROADER*1..]</code>. Exact same result: Alice for Process Safety, cross-unit Hannah for Asset Reliability, and course-only Chris excluded.</p></div>
+        <div><p>Mirror SPARQL Query 4 using Cypher's variable-length path <code>[:BROADER*1..]</code>. Repeat the same rule: a skill claim alone is insufficient, documented work evidence drives the inference, and the taxonomy connects the narrower skill to the target-role skill. Result: Alice for Process Safety, cross-unit Hannah for Asset Reliability, and course-only Chris excluded.</p></div>
       </div>
       <div class="code-wrap" data-block-id="n-q4" data-lang="Cypher">
         <div class="code-bar">
@@ -1973,7 +1973,7 @@ RETURN inference.id     AS inferenceId,
        ev.title         AS derivedFrom
 ORDER BY employee;</code></pre>
       </div>
-      <div class="state-strip"><strong>Graph state now:</strong> Neo4j knowledge graph now stores 2 materialized <code>:SkillInference</code> nodes (27 nodes total).</div>
+      <div class="state-strip"><strong>Graph state now:</strong> Neo4j knowledge graph now stores 2 materialized <code>:SkillInference</code> nodes (27 nodes, 43 relationships total).</div>
       <div class="expect">
         <div class="expect-label">Expected output</div>
         <div><div class="table-wrap"><table class="mini-out"><thead><tr><th>inferenceId</th><th>employee</th><th>inferredSkill</th><th>derivedFrom</th></tr></thead><tbody><tr><td><code>infer-emp-001-skill-process-safety</code></td><td>Alice Carter</td><td>Process Safety</td><td>Houston Turnaround Safety Review 2025</td></tr><tr><td><code>infer-emp-004-skill-asset-reliability</code></td><td>Hannah Reed</td><td>Asset Reliability</td><td>Baytown Compressor Reliability Study 2025</td></tr></tbody></table></div></div>
@@ -2001,7 +2001,7 @@ RETURN a.id AS invalidAssessment,
 
       <section id="compare">
         <h2>Same business answers, different mechanisms (Minutes 26 to 30)</h2>
-        <p class="lead">Keep the wrap-up focused on behavior rather than picking a winner. Both GraphDB and Neo4j returned identical answers for Alice Carter, David Brooks, Chris Miller, and Hannah Reed, using different underlying mechanisms.</p>
+        <p class="lead">Keep the wrap-up focused on behavior rather than picking a winner. Both stores answer the same business questions for Alice Carter, David Brooks, Chris Miller, and Hannah Reed through different mechanisms, and Neo4j also demonstrates a native relationship property (<code>claimSource</code>) in the Employee 360 query.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2063,7 +2063,7 @@ RETURN a.id AS invalidAssessment,
               </tr>
               <tr>
                 <td><strong>2. Inference rules</strong></td>
-                <td>Derives new skills only when documented <code>WorkEvidence</code> and the SKOS hierarchy support them</td>
+                <td>A skill claim alone is insufficient. Documented <code>WorkEvidence</code> drives the inference, and the SKOS taxonomy connects the narrower skill to the target-role skill</td>
               </tr>
               <tr>
                 <td><strong>3. Queries</strong></td>

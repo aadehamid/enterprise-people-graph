@@ -1,6 +1,6 @@
 # W3C ontology versus Neo4j labelled property graph
 
-This comparison focuses on behavior rather than declaring one database better. Both halves of the walkthrough model the exact same HR scenario and return identical business answers, while showing students how the underlying mechanisms differ.
+This comparison focuses on behavior rather than declaring one database better. Both stores answer the same business questions while showing how the underlying mechanisms differ, and Neo4j also demonstrates a native relationship property (`claimSource`) in the Employee 360 query.
 
 ## Side-by-side comparison
 
@@ -23,7 +23,7 @@ Beginners often assume the ontology enforces every business rule on its own. In 
 | Layer | What it enforces in this example |
 | --- | --- |
 | Ontology and data model | Separates nominations, skill claims, course completions, work evidence, inferred skills, and promotion assessments |
-| Inference rules | Derives new skills only when documented work evidence and the SKOS hierarchy support them |
+| Inference rules | A skill claim alone is insufficient. Documented work evidence drives the inference, and the skill taxonomy connects the narrower skill to the target-role skill |
 | Queries | Excludes unsupported claims and course-only records, and exposes missing assessments on Alice Carter's nomination |
 | Validation rules | Requires provenance links (`prov:wasDerivedFrom` in SHACL or validation Cypher in Neo4j Community) |
 | Human workflow and governance | Keeps outputs as review aids for managers and panels rather than automated personnel decisions |
