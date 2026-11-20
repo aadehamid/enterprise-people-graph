@@ -2,7 +2,7 @@
 
 This kit supports a 60-minute Ontology 101 class: 30 minutes of lecture followed by a 30-minute instructor-led walkthrough. Students do not install anything or type commands. You show each logical code block on screen, explain what it models, load it into GraphDB Free and Neo4j Community Edition, and run the prewritten queries together.
 
-Read [problem-statement.md](problem-statement.md) to introduce the LIONG HR scenario, keep [GLOSSARY.md](GLOSSARY.md) handy for domain terms, and close with [comparison.md](comparison.md).
+Read [problem-statement.md](problem-statement.md) to introduce the LIONG HR scenario, keep [GLOSSARY.md](GLOSSARY.md) handy for domain terms, and close with [comparison.md](comparison.md). To teach from a single browser page with one-click copy buttons, a 30-minute timer, and step checkboxes, open [runbook.html](runbook.html) locally in your browser.
 
 ## Before class: start GraphDB and Neo4j
 
