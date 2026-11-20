@@ -11,7 +11,7 @@
 @prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
 
 id:org-liong a org:Organization ;
-  rdfs:label "Lagos Integrated Oil and Gas Company (LIONG)" .
+  rdfs:label "LIONG Energy (Texas Teaching Example)" .
 
 id:unit-refining a org:OrganizationalUnit ;
   org:unitOf id:org-liong ;
@@ -21,11 +21,11 @@ id:unit-maintenance a org:OrganizationalUnit ;
   org:unitOf id:org-liong ;
   rdfs:label "Maintenance and Reliability" .
 
-id:site-lekki a org:Site ;
-  rdfs:label "Lekki Refining Complex" .
+id:site-houston a org:Site ;
+  rdfs:label "Houston Refining Complex" .
 
-id:site-ogun a org:Site ;
-  rdfs:label "Ogun Gas Processing Centre" .
+id:site-baytown a org:Site ;
+  rdfs:label "Baytown Gas Processing Center" .
 
 id:role-process-eng a org:Role ;
   rdfs:label "Process Engineer" .
@@ -53,47 +53,47 @@ id:role-lead-pe a org:Role ;
 @prefix prov:  <http://www.w3.org/ns/prov#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 
-# 1. Amaka: nominated for Lead Process Engineer; has HAZOP claim + safety review evidence.
+# 1. Alice: nominated for Lead Process Engineer; has HAZOP claim + safety review evidence.
 id:emp-001 a foaf:Person ;
-  foaf:name           "Amaka Okafor" ;
+  foaf:name           "Alice Carter" ;
   org:memberOf        id:unit-refining ;
-  org:basedAt         id:site-lekki ;
+  org:basedAt         id:site-houston ;
   liong:holdsRole     id:role-senior-pe ;
   liong:hasSkillClaim id:skill-hazop ;
   liong:contributedTo id:ev-001 .
 
-# 2. Tunde: typed ONLY as LineManager; GraphDB infers foaf:Person and prov:Agent.
+# 2. David: typed ONLY as LineManager; GraphDB infers foaf:Person and prov:Agent.
 id:emp-002 a liong:LineManager ;
-  foaf:name       "Tunde Balogun" ;
+  foaf:name       "David Brooks" ;
   org:memberOf    id:unit-refining ;
-  org:basedAt     id:site-lekki ;
+  org:basedAt     id:site-houston ;
   liong:holdsRole id:role-ops-mgr .
 
-# 3. Chidi: completed a safety course with NO work evidence (must NOT infer competence).
+# 3. Chris: completed a safety course with NO work evidence (must NOT infer competence).
 id:emp-003 a foaf:Person ;
-  foaf:name             "Chidi Nwosu" ;
+  foaf:name             "Chris Miller" ;
   org:memberOf          id:unit-refining ;
-  org:basedAt           id:site-lekki ;
+  org:basedAt           id:site-houston ;
   liong:holdsRole       id:role-process-eng ;
   liong:completedCourse id:course-001 .
 
-# 4. Fatima: in Maintenance at Ogun; has RCA claim + reliability study evidence.
+# 4. Hannah: in Maintenance at Baytown; has RCA claim + reliability study evidence.
 id:emp-004 a foaf:Person ;
-  foaf:name           "Fatima Yusuf" ;
+  foaf:name           "Hannah Reed" ;
   org:memberOf        id:unit-maintenance ;
-  org:basedAt         id:site-ogun ;
+  org:basedAt         id:site-baytown ;
   liong:holdsRole     id:role-reliability-eng ;
   liong:hasSkillClaim id:skill-rca ;
   liong:contributedTo id:ev-002 .
 
 # Work evidence records (PROV-O entities attributed to authors)
 id:ev-001 a liong:WorkEvidence ;
-  liong:title             "Lekki Turnaround Safety Review 2025" ;
+  liong:title             "Houston Turnaround Safety Review 2025" ;
   liong:demonstratesSkill id:skill-hazop ;
   prov:wasAttributedTo    id:emp-001 .
 
 id:ev-002 a liong:WorkEvidence ;
-  liong:title             "Ogun Compressor Reliability Study 2025" ;
+  liong:title             "Baytown Compressor Reliability Study 2025" ;
   liong:demonstratesSkill id:skill-rca ;
   prov:wasAttributedTo    id:emp-004 .
 
@@ -102,7 +102,7 @@ id:course-001 a liong:CourseCompletion ;
   liong:title       "Process Safety Basics" ;
   liong:coversSkill id:skill-process-safety .
 
-# Promotion nomination for Amaka (April 2026 window)
+# Promotion nomination for Alice (April 2026 window)
 id:nom-2026-001 a liong:Nomination ;
   liong:forPerson   id:emp-001 ;
   liong:targetRole  id:role-lead-pe ;

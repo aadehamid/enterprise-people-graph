@@ -1,6 +1,6 @@
 # LIONG Ontology 101
 
-A simplified HR and skills domain for a 30-minute Ontology 101 walkthrough based on the fictional Lagos Integrated Oil and Gas Company (LIONG). It connects people, roles, skills, work evidence, and promotion decisions while keeping unverified claims and course completions distinct from proven capability.
+A simplified HR and skills domain for a 30-minute Ontology 101 walkthrough based on the fictional LIONG Energy (Texas Teaching Example). It connects people, roles, skills, work evidence, and promotion decisions while keeping unverified claims and course completions distinct from proven capability.
 
 ## Language
 

@@ -1,27 +1,13 @@
 # =============================================================================
 # LIONG Ontology 101 — SPARQL Queries (Paste One Block at a Time in GraphDB)
+# Ordered to match the live walkthrough:
+#   Stage 3: Specific questions about one employee (Alice Carter)
+#   Stage 4: Ontology class inference and evidence-backed skills inference
 # =============================================================================
 
-# === QUERY 1: Automatic RDFS-Plus inference (toggle "Include inferred data") ===
-# Run with "Include inferred data" ON: returns all 4 people (Tunde is inferred
-# as both foaf:Person and prov:Agent via LineManager -> Person -> Agent).
-# Toggle it OFF: returns 0 agents (or 3 people if querying foaf:Person).
-PREFIX foaf: <http://xmlns.com/foaf/0.1/>
-PREFIX prov: <http://www.w3.org/ns/prov#>
-
-SELECT ?agent ?name
-WHERE {
-  ?agent a prov:Agent ;
-         foaf:name ?name .
-}
-ORDER BY ?name
-
-
-# === QUERY 2: Skills inference via SKOS hierarchy + work evidence (read-only) ===
-# Finds employees who match Lead Process Engineer skills through a narrower
-# skill demonstrated in real WorkEvidence.
-# Returns Amaka (Process Safety, Refining) and Fatima (Asset Reliability,
-# Maintenance — cross-unit match). Excludes Chidi (course completion only).
+# === QUERY 1: Specific employee profile (Alice Carter - Employee 360) ===
+# Answers: Where does Alice work, what role does she hold, what skill claim
+# is on her profile, and what documented work evidence did she contribute to?
 PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
 PREFIX id:    <https://liong.example/id/>
 PREFIX liong: <https://liong.example/ontology/>
@@ -29,81 +15,20 @@ PREFIX org:   <http://www.w3.org/ns/org#>
 PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?employee ?unit ?inferredSkill ?narrowerSkill ?evidence
+SELECT ?employee ?unit ?site ?currentRole ?skillClaim ?workEvidence
 WHERE {
-  id:role-lead-pe liong:requiresSkill ?targetSkill .
-  ?narrower skos:broader+ ?targetSkill ;
-            skos:prefLabel ?narrowerSkill .
-  ?targetSkill skos:prefLabel ?inferredSkill .
-
-  ?person foaf:name ?employee ;
-          org:memberOf / rdfs:label ?unit ;
-          liong:contributedTo ?ev .
-  ?ev liong:demonstratesSkill ?narrower ;
-      liong:title ?evidence .
-}
-ORDER BY ?employee
-
-
-# === QUERY 3A: Preview materialized SkillInference triples with CONSTRUCT ===
-# Safe preview: computes labeled SkillInference nodes with prov:wasDerivedFrom
-# without writing to the repository.
-PREFIX id:    <https://liong.example/id/>
-PREFIX liong: <https://liong.example/ontology/>
-PREFIX prov:  <http://www.w3.org/ns/prov#>
-PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
-
-CONSTRUCT {
-  ?inf a liong:SkillInference ;
-       liong:forPerson      ?person ;
-       liong:infersSkill    ?targetSkill ;
-       prov:wasDerivedFrom  ?ev ;
-       liong:inferenceBasis "SKOS broader hierarchy plus WorkEvidence" .
-}
-WHERE {
-  id:role-lead-pe liong:requiresSkill ?targetSkill .
-  ?narrower skos:broader+ ?targetSkill .
-  ?person liong:contributedTo ?ev .
-  ?ev liong:demonstratesSkill ?narrower .
-  BIND(IRI(CONCAT(
-    "https://liong.example/id/infer-",
-    STRAFTER(STR(?person), "/id/"), "-",
-    STRAFTER(STR(?targetSkill), "/id/")
-  )) AS ?inf)
+  id:emp-001 foaf:name           ?employee ;
+             org:memberOf        / rdfs:label     ?unit ;
+             org:basedAt         / rdfs:label     ?site ;
+             liong:holdsRole     / rdfs:label     ?currentRole ;
+             liong:hasSkillClaim / skos:prefLabel ?skillClaim ;
+             liong:contributedTo / liong:title    ?workEvidence .
 }
 
 
-# === QUERY 3B: Save the SkillInference records into the graph with INSERT ===
-# Same pattern as Query 3A, written into GraphDB so follow-up queries and
-# Visual Graph can inspect the materialized SkillInference nodes.
-PREFIX id:    <https://liong.example/id/>
-PREFIX liong: <https://liong.example/ontology/>
-PREFIX prov:  <http://www.w3.org/ns/prov#>
-PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
-
-INSERT {
-  ?inf a liong:SkillInference ;
-       liong:forPerson      ?person ;
-       liong:infersSkill    ?targetSkill ;
-       prov:wasDerivedFrom  ?ev ;
-       liong:inferenceBasis "SKOS broader hierarchy plus WorkEvidence" .
-}
-WHERE {
-  id:role-lead-pe liong:requiresSkill ?targetSkill .
-  ?narrower skos:broader+ ?targetSkill .
-  ?person liong:contributedTo ?ev .
-  ?ev liong:demonstratesSkill ?narrower .
-  BIND(IRI(CONCAT(
-    "https://liong.example/id/infer-",
-    STRAFTER(STR(?person), "/id/"), "-",
-    STRAFTER(STR(?targetSkill), "/id/")
-  )) AS ?inf)
-}
-
-
-# === QUERY 4: Promotion calibration — trace evidence and expose missing skill ===
-# Shows every skill required for Amaka's target role, who assessed it, what
-# WorkEvidence backs it, and leaves Asset Reliability blank (unassessed).
+# === QUERY 2: Specific employee promotion check (evidence and missing gap) ===
+# Answers: For Alice's nomination to Lead Process Engineer, which required
+# skills have an assessment backed by work evidence, and which skill is missing?
 PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
 PREFIX liong: <https://liong.example/ontology/>
 PREFIX prov:  <http://www.w3.org/ns/prov#>
@@ -128,3 +53,102 @@ WHERE {
   }
 }
 ORDER BY ?requiredSkill
+
+
+# === QUERY 3: Inference A — Automatic RDFS-Plus class hierarchy ===
+# Run with "Include inferred data" ON: returns all 4 employees as prov:Agent
+# (David is inferred across two hops: LineManager -> foaf:Person -> prov:Agent).
+# Toggle "Include inferred data" OFF and re-run: returns 0 rows.
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?agent ?name
+WHERE {
+  ?agent a prov:Agent ;
+         foaf:name ?name .
+}
+ORDER BY ?name
+
+
+# === QUERY 4: Inference B — Skills inference via SKOS + WorkEvidence ===
+# Walks skos:broader+ from skills demonstrated in WorkEvidence up to skills
+# required by Lead Process Engineer.
+# Returns Alice (Process Safety, Refining) and Hannah (Asset Reliability,
+# Maintenance — cross-unit match). Excludes Chris (course completion only).
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX id:    <https://liong.example/id/>
+PREFIX liong: <https://liong.example/ontology/>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?employee ?unit ?inferredSkill ?narrowerSkill ?evidence
+WHERE {
+  id:role-lead-pe liong:requiresSkill ?targetSkill .
+  ?narrower skos:broader+ ?targetSkill ;
+            skos:prefLabel ?narrowerSkill .
+  ?targetSkill skos:prefLabel ?inferredSkill .
+
+  ?person foaf:name ?employee ;
+          org:memberOf / rdfs:label ?unit ;
+          liong:contributedTo ?ev .
+  ?ev liong:demonstratesSkill ?narrower ;
+      liong:title ?evidence .
+}
+ORDER BY ?employee
+
+
+# === QUERY 5A: Preview materialized SkillInference triples (CONSTRUCT) ===
+# Safe preview: builds labeled SkillInference nodes linked with
+# prov:wasDerivedFrom without writing to the repository yet.
+PREFIX id:    <https://liong.example/id/>
+PREFIX liong: <https://liong.example/ontology/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+
+CONSTRUCT {
+  ?inference a liong:SkillInference ;
+       liong:forPerson      ?person ;
+       liong:infersSkill    ?targetSkill ;
+       prov:wasDerivedFrom  ?ev ;
+       liong:inferenceBasis "SKOS broader hierarchy plus WorkEvidence" .
+}
+WHERE {
+  id:role-lead-pe liong:requiresSkill ?targetSkill .
+  ?narrower skos:broader+ ?targetSkill .
+  ?person liong:contributedTo ?ev .
+  ?ev liong:demonstratesSkill ?narrower .
+  BIND(IRI(CONCAT(
+    "https://liong.example/id/infer-",
+    STRAFTER(STR(?person), "/id/"), "-",
+    STRAFTER(STR(?targetSkill), "/id/")
+  )) AS ?inference)
+}
+
+
+# === QUERY 5B: Save SkillInference records into GraphDB (INSERT) ===
+# Same pattern as Query 5A, persisted into GraphDB so follow-up queries and
+# Visual Graph show the materialized SkillInference nodes.
+PREFIX id:    <https://liong.example/id/>
+PREFIX liong: <https://liong.example/ontology/>
+PREFIX prov:  <http://www.w3.org/ns/prov#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+
+INSERT {
+  ?inference a liong:SkillInference ;
+       liong:forPerson      ?person ;
+       liong:infersSkill    ?targetSkill ;
+       prov:wasDerivedFrom  ?ev ;
+       liong:inferenceBasis "SKOS broader hierarchy plus WorkEvidence" .
+}
+WHERE {
+  id:role-lead-pe liong:requiresSkill ?targetSkill .
+  ?narrower skos:broader+ ?targetSkill .
+  ?person liong:contributedTo ?ev .
+  ?ev liong:demonstratesSkill ?narrower .
+  BIND(IRI(CONCAT(
+    "https://liong.example/id/infer-",
+    STRAFTER(STR(?person), "/id/"), "-",
+    STRAFTER(STR(?targetSkill), "/id/")
+  )) AS ?inference)
+}
