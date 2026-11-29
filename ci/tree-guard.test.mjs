@@ -8,8 +8,14 @@ import test from "node:test";
 
 const guard = fileURLToPath(new URL("../scripts/tree-guard.mjs", import.meta.url));
 
+// The caller's GIT_* variables must not reach a test's git calls or the
+// guard's: a pre-push hook in a linked worktree sets GIT_DIR, which points
+// every git call at the real repository instead of the temporary one.
+const env = { ...process.env };
+for (const key of Object.keys(env)) if (key.startsWith("GIT_")) delete env[key];
+
 function run(args, cwd) {
-  return spawnSync(process.execPath, [guard, ...args], { encoding: "utf8", cwd });
+  return spawnSync(process.execPath, [guard, ...args], { encoding: "utf8", cwd, env });
 }
 
 test("verifies an unchanged tree, failing on every class of change it guards", async () => {
@@ -118,9 +124,6 @@ test("detects an index change (staged blob) through a git repository", async (t)
   if (spawnSync("git", ["--version"]).status !== 0) t.skip("git is not available on this host");
   const root = await mkdtemp(path.join(tmpdir(), "tree-guard-git-"));
   try {
-    // A test's git calls must not inherit the caller's GIT_* variables.
-    const env = { ...process.env };
-    for (const key of Object.keys(env)) if (key.startsWith("GIT_")) delete env[key];
     const git = (args) => {
       const result = spawnSync("git", args, { cwd: root, env, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
@@ -149,8 +152,6 @@ test("detects an index change (staged blob) through a git repository", async (t)
 test("fails when a git query breaks instead of disabling the guard", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "tree-guard-fail-"));
   try {
-    const env = { ...process.env };
-    for (const key of Object.keys(env)) if (key.startsWith("GIT_")) delete env[key];
     const git = (...args) => {
       const result = spawnSync("git", args, { cwd: root, env, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
@@ -173,7 +174,7 @@ test("fails when a git query breaks instead of disabling the guard", async () =>
     assert.equal(clean.status, 0, clean.stderr);
     const probe = spawnSync(process.execPath, [guard, "verify", state], {
       encoding: "utf8", cwd: root,
-      env: { ...process.env, PATH: `${fakebin}:${process.env.PATH}` },
+      env: { ...env, PATH: `${fakebin}:${process.env.PATH}` },
     });
     assert.equal(probe.status, 1);
     assert.match(probe.stderr, /git ls-files.*failed/);
