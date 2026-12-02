@@ -76,6 +76,7 @@ The table below deduplicates exact URLs and retains every source-document associ
 | REF-011 | [RDFLib](https://github.com/RDFLib/rdflib) | LIONG-011 |
 | REF-012 | [reference repository README](https://github.com/aadehamid/pearland-petroleum-corporation/blob/main/README.md) | LIONG-001 |
 | REF-013 | [PPC architecture and stack](https://github.com/aadehamid/pearland-petroleum-corporation/blob/main/docs/PPC-002_Enterprise_Architecture_and_Technology_Stack.md) | LIONG-012 |
+| REF-013b | [PPC ADR-0057 two-bucket R2 isolation at commit 9a72f03](https://github.com/aadehamid/pearland-petroleum-corporation/blob/9a72f030e264ddf31ea551374a3bd238f037b400/docs/adr/0057-two-bucket-r2-hidden-isolation-and-legacy-bucket-retirement.md) | LIONG-011, LIONG-012, README |
 | REF-014 | [OLMo code](https://github.com/allenai/OLMo) | LIONG-011 |
 | REF-015 | [Apache Jena license](https://github.com/apache/jena/blob/main/LICENSE) | LIONG-011 |
 | REF-016 | [Apache Superset](https://github.com/apache/superset) | LIONG-011 |
