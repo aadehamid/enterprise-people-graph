@@ -332,7 +332,7 @@ The user approved LIONG-011 v0.2, including its named exceptions and component r
 
 Use the PPC R2 pattern as the intended storage baseline. Preserve its useful separation of durable artifacts, compute, analytical products, and graph-serving responsibilities, as described in the prior project comparison. Adapt the access boundaries to personnel evidence and hidden scoring data.
 
-The PPC architecture page was not retrievable in this session. No exact bucket names, scripts, connector settings, or working code are claimed as copied or verified. Verification of that configuration remains an implementation task.
+The PPC architecture page was not retrievable during the 2026-10-03 draft, so no PPC configuration was verified then. On 2026-12-02, inspection of PPC commit `9a72f030e264ddf31ea551374a3bd238f037b400` (`R2` below) confirmed PPC's two-bucket R2 pattern (`ADR-0057`): operational storage in `pearland-petroleum-corp` (including `raw/`, `delta/`, `cache/`, `manifests/`, and `exports/world_bundle/observable/`) and hidden canonical truth in `pearland-petroleum-hidden` behind separate bucket-scoped tokens. LIONG's own bucket layout, credentials, scripts, and serving deployments remain open implementation tasks with no runtime dependency on PPC.
 
 Official R2 pages were inspected on 2026-10-03. They confirm only the cited service capabilities. Publication, outbox, and serving arrangements above are LIONG design proposals.
 
@@ -341,7 +341,8 @@ Official R2 pages were inspected on 2026-10-03. They confirm only the cited serv
 | S1 | [R2 S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/api/) | Check supported operations; do not assume S3 feature parity |
 | S2 | [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/) | Bucket-scoped object credentials |
 | S3 | [R2 bucket locks](https://developers.cloudflare.com/r2/buckets/bucket-locks/) | Retention feature to assess separately from S3 Object Lock |
-| R1 | [PPC architecture and stack](https://github.com/aadehamid/pearland-petroleum-corporation/blob/main/docs/PPC-002_Enterprise_Architecture_and_Technology_Stack.md) | Intended comparison; current page unavailable during this draft |
+| R1 | [PPC architecture and stack](https://github.com/aadehamid/pearland-petroleum-corporation/blob/main/docs/PPC-002_Enterprise_Architecture_and_Technology_Stack.md) | Historical comparison entry from 2026-10-03 draft; unavailable during that draft |
+| R2 | [PPC ADR-0057 at commit 9a72f03](https://github.com/aadehamid/pearland-petroleum-corporation/blob/9a72f030e264ddf31ea551374a3bd238f037b400/docs/adr/0057-two-bucket-r2-hidden-isolation-and-legacy-bucket-retirement.md) | Verified 2026-12-02: two-bucket R2 isolation (`pearland-petroleum-corp` operational vs `pearland-petroleum-hidden` hidden truth with separate bucket-scoped tokens); reference pattern only, no code copied |
 
 ## 17. Impact and next document
 

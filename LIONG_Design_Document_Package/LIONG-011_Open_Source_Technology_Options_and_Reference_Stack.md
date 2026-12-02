@@ -186,7 +186,7 @@ The agent calls approved tools. It does not receive database credentials or unre
 
 ## 10. Storage and operating environment
 
-Cloudflare R2 is the confirmed durable store for all data. Reuse the PPC pattern after checking its current configuration. The exact PPC page could not be retrieved during this revision; no configuration is claimed as verified or copied.
+Cloudflare R2 is the confirmed durable store for all data. Reuse the PPC pattern after checking its current configuration. The exact PPC page was not retrievable during the 2026-10-03 revision; on 2026-12-02, inspection of PPC commit `9a72f030e264ddf31ea551374a3bd238f037b400` ([ADR-0057](https://github.com/aadehamid/pearland-petroleum-corporation/blob/9a72f030e264ddf31ea551374a3bd238f037b400/docs/adr/0057-two-bucket-r2-hidden-isolation-and-legacy-bucket-retirement.md), `REF-013b`) confirmed PPC's two-bucket separation (`pearland-petroleum-corp` operational bucket and `pearland-petroleum-hidden` restricted hidden-truth bucket with separate bucket-scoped tokens). LIONG's own R2 bucket setup, connector verification, and retention gates remain open.
 
 | Data area | R2 content | Permitted readers |
 | --- | --- | --- |
