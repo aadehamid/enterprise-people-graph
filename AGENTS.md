@@ -22,6 +22,13 @@ To set this standard up in another repository, start at
   this file points rather than restates. Where this file sets its own rule,
   this file wins; the hook wiring below is its one project-specific decision
   ([EPG-DEC-0001](docs/decisions/EPG-DEC-0001-reconcile-entire-and-dagger.md)).
+  Where a bug is costly and ordinary tests rarely reach the failing case, agents
+  may also use `pstack`'s optional formal-verification workflow skills
+  (`create-formal-verification-skill`, `maintain-formal-verification-skill`,
+  and `statechart` when TLA+/TLC or Lean 4 is used) per `way-of-working`
+  (`references/guardrails.md`, "Formal verification skills (pstack, optional)");
+  `pstack` is workstation-installed, so hosts without it keep running
+  `scripts/check.sh`.
 
 ## Before every push
 
